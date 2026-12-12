@@ -155,6 +155,11 @@
         <a href="book.html" class="booking-link">Looking to book a keynote, presentation or workshop? Start here →</a>
         <input type="hidden" name="inquiry_type" value="general_contact" />
         <input type="hidden" id="reasonTag" name="reason_tag" value="" />
+        <input type="hidden" id="formLoadedAt" name="form_loaded_at" value="" />
+        <div class="field" style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+          <label for="website">Leave this field blank</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
 
         <div class="grid">
           <div class="field">
@@ -211,6 +216,11 @@
       const inlineSpeakingLink = document.getElementById('inlineSpeakingLink');
       const reasonTag = document.getElementById('reasonTag');
       const confirmation = document.getElementById('confirmation');
+      const formLoadedAt = document.getElementById('formLoadedAt');
+      const websiteField = document.getElementById('website');
+      const MIN_FILL_SECONDS = 3;
+
+      formLoadedAt.value = String(Date.now());
 
       const errors = {
         name: document.getElementById('err-name'),
@@ -273,13 +283,29 @@
         confirmation.classList.remove('error');
         if (!validate()) return;
 
+        if (websiteField.value.trim() !== '') {
+          // Honeypot tripped — silently drop without alerting the bot.
+          form.reset();
+          return;
+        }
+
+        const elapsedSeconds = (Date.now() - Number(formLoadedAt.value || Date.now())) / 1000;
+        if (elapsedSeconds < MIN_FILL_SECONDS) {
+          confirmation.textContent = 'Please take a moment to review your message before sending.';
+          confirmation.classList.add('error');
+          confirmation.style.display = 'block';
+          return;
+        }
+
         const payload = {
           type: 'contact',
           name: document.getElementById('name').value.trim(),
           email: document.getElementById('email').value.trim(),
           reason: reason.value,
           reasonTag: reasonTag.value,
-          message: document.getElementById('message').value.trim()
+          message: document.getElementById('message').value.trim(),
+          website: websiteField.value.trim(),
+          formLoadedAt: formLoadedAt.value
         };
 
         try {

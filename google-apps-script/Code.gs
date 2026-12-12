@@ -12,10 +12,17 @@
 const SPREADSHEET_ID = 'REPLACE_WITH_YOUR_SHEET_ID';
 const CONTACT_SHEET_NAME = 'Contact';
 const SPEAKING_SHEET_NAME = 'Speaking';
+const MIN_FILL_SECONDS = 3;
 
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents || '{}');
+
+    if (isSpam_(payload)) {
+      // Pretend success so bots don't learn to adapt, but skip the write.
+      return json_({ ok: true });
+    }
+
     const sheet = SpreadsheetApp.openById(SPREADSHEET_ID);
 
     if (payload.type === 'contact') {
@@ -30,6 +37,24 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
+}
+
+function isSpam_(payload) {
+  // Honeypot field: real visitors never fill this in.
+  if (payload.website && String(payload.website).trim() !== '') {
+    return true;
+  }
+
+  // Time-trap: bots usually submit almost instantly.
+  const loadedAt = Number(payload.formLoadedAt || 0);
+  if (loadedAt) {
+    const elapsedSeconds = (Date.now() - loadedAt) / 1000;
+    if (elapsedSeconds < MIN_FILL_SECONDS) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function writeContactRow_(spreadsheet, data) {

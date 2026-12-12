@@ -137,6 +137,12 @@
       <form class="form-shell" id="speakingForm" action="#" method="post" novalidate>
         <input type="hidden" name="inquiry_type" value="speaking" />
 
+        <input type="hidden" id="formLoadedAt" name="form_loaded_at" value="" />
+        <div class="field" style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+          <label for="website">Leave this field blank</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
         <section class="section">
           <h2>About you</h2>
           <p>Who’s making the inquiry?</p>
@@ -285,6 +291,11 @@
       const travelField = document.getElementById('travelField');
       const budgetInput = document.getElementById('budget');
       const confirmation = document.getElementById('confirmation');
+      const formLoadedAt = document.getElementById('formLoadedAt');
+      const websiteField = document.getElementById('website');
+      const MIN_FILL_SECONDS = 3;
+
+      formLoadedAt.value = String(Date.now());
 
       const errors = {
         fullName: document.getElementById('err-fullName'),
@@ -371,6 +382,21 @@
         confirmation.classList.remove('error');
         if (!validate()) return;
 
+        if (websiteField.value.trim() !== '') {
+          // Honeypot tripped — silently drop without alerting the bot.
+          form.reset();
+          updateConditionalFields();
+          return;
+        }
+
+        const elapsedSeconds = (Date.now() - Number(formLoadedAt.value || Date.now())) / 1000;
+        if (elapsedSeconds < MIN_FILL_SECONDS) {
+          confirmation.textContent = 'Please take a moment to review your inquiry before sending.';
+          confirmation.classList.add('error');
+          confirmation.classList.remove('hidden');
+          return;
+        }
+
         const payload = {
           type: 'speaking',
           fullName: document.getElementById('fullName').value.trim(),
@@ -386,7 +412,9 @@
           audienceOutcome: document.getElementById('outcome').value.trim(),
           budgetTier: budgetInput.value,
           travelCovered: (document.querySelector('input[name="travel_covered"]:checked') || {}).value || '',
-          leadSource: document.getElementById('source').value
+          leadSource: document.getElementById('source').value,
+          website: websiteField.value.trim(),
+          formLoadedAt: formLoadedAt.value
         };
 
         try {
