@@ -194,7 +194,7 @@
         <div class="actions">
           <button type="submit" class="btn btn-primary">Send message</button>
         </div>
-        <p class="confirmation" id="confirmation">Thanks for reaching out. We review every message and reply within 3 business days.</p>
+        <p class="confirmation" id="confirmation">Thanks for reaching out. We review every message and reply within 7 business days.</p>
       </form>
       <div class="contact-logo-wrap">
         <img class="contact-logo" src="assets/images/garden-marcus-logos/Choice%20Forward%20Bottom%20Logo.svg" alt="Choice Forward logo" loading="lazy" />
@@ -294,7 +294,7 @@
             body: JSON.stringify(payload)
           });
 
-          confirmation.textContent = 'Thanks for reaching out. We review every message and reply within 3 business days.';
+          confirmation.textContent = 'Thanks for reaching out. We review every message and reply within 7 business days.';
           confirmation.style.display = 'block';
           form.reset();
           updateReasonUI();

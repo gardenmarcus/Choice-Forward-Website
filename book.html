@@ -267,7 +267,7 @@
           <button type="submit" class="btn btn-primary">Send speaking inquiry</button>
           <a href="contact.html" class="btn btn-ghost">Need general contact instead?</a>
         </div>
-        <p id="confirmation" class="confirmation hidden">Thanks for reaching out about having Marcus speak. We review every request and reply within 3 business days.</p>
+        <p id="confirmation" class="confirmation hidden">Thanks for reaching out about having Marcus speak. We review every request and reply within 7 business days.</p>
       </form>
     </div>
   </main>
@@ -401,7 +401,7 @@
             body: JSON.stringify(payload)
           });
 
-          confirmation.textContent = 'Thanks for reaching out about having Marcus speak. We review every request and reply within 3 business days.';
+          confirmation.textContent = 'Thanks for reaching out about having Marcus speak. We review every request and reply within 7 business days.';
           confirmation.classList.remove('hidden');
           form.reset();
           updateConditionalFields();
