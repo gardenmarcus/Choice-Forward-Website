@@ -9,7 +9,7 @@
  * 5) Copy Web App URL into js/config.js -> APPS_SCRIPT_WEBHOOK_URL
  */
 
-const SPREADSHEET_ID = 'REPLACE_WITH_YOUR_SHEET_ID';
+const SPREADSHEET_ID = '1AsBzN-fENHwza9t5n-77xdKICaTAGctjGcZhEMGcKlo';
 const CONTACT_SHEET_NAME = 'Contact';
 const SPEAKING_SHEET_NAME = 'Speaking';
 const MIN_FILL_SECONDS = 3;
@@ -17,24 +17,31 @@ const MIN_FILL_SECONDS = 3;
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents || '{}');
+    Logger.log('Received payload: ' + JSON.stringify(payload));
 
     if (isSpam_(payload)) {
+      Logger.log('Payload flagged as spam. Skipping write.');
       // Pretend success so bots don't learn to adapt, but skip the write.
       return json_({ ok: true });
     }
 
     const sheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+    Logger.log('Opened spreadsheet: ' + sheet.getName());
 
     if (payload.type === 'contact') {
       writeContactRow_(sheet, payload);
+      Logger.log('Wrote contact row.');
     } else if (payload.type === 'speaking') {
       writeSpeakingRow_(sheet, payload);
+      Logger.log('Wrote speaking row.');
     } else {
+      Logger.log('Unknown payload type: ' + payload.type);
       return json_({ ok: false, error: 'Unknown payload type' });
     }
 
     return json_({ ok: true });
   } catch (err) {
+    Logger.log('Error in doPost: ' + String(err));
     return json_({ ok: false, error: String(err) });
   }
 }
@@ -42,6 +49,7 @@ function doPost(e) {
 function isSpam_(payload) {
   // Honeypot field: real visitors never fill this in.
   if (payload.website && String(payload.website).trim() !== '') {
+    Logger.log('Spam check: honeypot field was filled in.');
     return true;
   }
 
@@ -49,6 +57,7 @@ function isSpam_(payload) {
   const loadedAt = Number(payload.formLoadedAt || 0);
   if (loadedAt) {
     const elapsedSeconds = (Date.now() - loadedAt) / 1000;
+    Logger.log('Spam check: elapsed seconds = ' + elapsedSeconds);
     if (elapsedSeconds < MIN_FILL_SECONDS) {
       return true;
     }
